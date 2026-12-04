@@ -40,14 +40,17 @@ export default async function DigitalGardenPage() {
   const drawings = settings?.plantDrawings ?? [];
 
   return (
-    // No z-index or isolation on <main>: the fixed title's blend mode needs
-    // to share a stacking context with the plant layer to see it.
     <main className="relative min-h-[100svh] overflow-x-hidden bg-white text-black">
-      <SiteHeader
-        title={settings?.name || "Dean Hjerpyn"}
-        href="/"
-        email={settings?.email || "hello@example.com"}
-      />
+      {/* Inline header, same as the home and CV pages. It scrolls with the
+          page, so it needs to sit above the plant layer to stay clickable. */}
+      <div className="relative z-20">
+        <SiteHeader
+          variant="inline"
+          title={settings?.name || "Dean Hjerpyn"}
+          href="/"
+          email={settings?.email || "hello@example.com"}
+        />
+      </div>
 
       <PlantGarden drawings={drawings} />
 
