@@ -4,6 +4,16 @@ import type { PointerEvent as ReactPointerEvent } from "react";
   Blue selection box: thin border, corner-to-corner diagonals, and square
   corner markers. Drop it inside any `relative` wrapper around an image.
 
+  The box is hidden until the wrapper is hovered (or something inside it has
+  keyboard focus). The wrapper MUST have the `group` class, e.g.
+
+    <div className="group relative">
+      <Image ... />
+      <SelectionFrame ... />
+    </div>
+
+  On touch devices (no hover) the box is always visible.
+
   The frame ignores the pointer so links underneath still work. If resize
   handlers are passed, the corner markers become draggable handles.
 */
@@ -53,6 +63,10 @@ const HANDLES: Array<{
 
 const MARKER = "absolute h-[10px] w-[10px] border border-[#2f6cff] bg-white";
 
+/* Hidden by default; shown on wrapper hover / focus, and always on touch. */
+const VISIBILITY =
+  "opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100";
+
 export default function SelectionFrame({
   resizable = false,
   onResizePointerDown,
@@ -64,7 +78,7 @@ export default function SelectionFrame({
   return (
     <div
       aria-hidden={interactive ? undefined : true}
-      className="pointer-events-none absolute inset-0 z-10 border border-[#2f6cff]"
+      className={`pointer-events-none absolute inset-0 z-10 border border-[#2f6cff] ${VISIBILITY}`}
     >
       <svg
         aria-hidden="true"
