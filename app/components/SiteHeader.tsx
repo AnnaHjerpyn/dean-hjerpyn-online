@@ -78,7 +78,7 @@ export default function SiteHeader({
 
   if (variant === "inline") {
     return (
-      <header className="px-4 pt-4 text-black md:px-10 md:pt-8">
+      <header className="sticky top-0 z-50 bg-transparent px-4 pt-4 pb-4 text-black md:px-10 md:pt-8">
         <Link
           href={href}
           aria-label={`${title} homepage`}
@@ -88,7 +88,6 @@ export default function SiteHeader({
             <span className="whitespace-nowrap">{title}</span>
           </h1>
         </Link>
-
         <nav
           aria-label="Primary navigation"
           className="mt-6 flex flex-wrap items-center gap-x-9 gap-y-3 font-sabon text-[11px] font-normal italic leading-none tracking-[0.12em]"

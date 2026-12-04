@@ -1,6 +1,10 @@
 import { client } from "@/sanity/lib/client";
 import SiteHeader from "../components/SiteHeader";
 
+/* -------------------------------------------------------------------------- */
+/* Page configuration                                                         */
+/* -------------------------------------------------------------------------- */
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -122,7 +126,7 @@ async function getCVPage(): Promise<CVPageData | null> {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Reusable pieces                                                            */
+/* Reusable components                                                        */
 /* -------------------------------------------------------------------------- */
 
 type ResumeListProps = {
@@ -145,9 +149,7 @@ function ResumeList({ items = [] }: ResumeListProps) {
           key={`${item}-${index}`}
           className="grid grid-cols-[28px_minmax(0,1fr)] items-start gap-x-2"
         >
-          <span aria-hidden="true" className="font-editorial">
-            //
-          </span>
+          <span aria-hidden="true">//</span>
 
           <p className="whitespace-pre-line">{item}</p>
         </div>
@@ -156,8 +158,8 @@ function ResumeList({ items = [] }: ResumeListProps) {
   );
 }
 
-/* Path-style section label, e.g. "/education". Lowercased with CSS so the
-   Sanity data is untouched. */
+/* Section labels */
+
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
     <h2 className="mb-6 flex items-baseline gap-0.5 border-b border-black/30 pb-2 font-editorial text-[13px] font-normal lowercase leading-none tracking-[-0.01em]">
@@ -182,7 +184,11 @@ export default async function CVPage() {
   const skills = cv?.skills || [];
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-white text-black">
+    <div className="relative min-h-screen bg-white text-black">
+      {/* ------------------------------------------------------------------ */}
+      {/* Header                                                             */}
+      {/* ------------------------------------------------------------------ */}
+
       <SiteHeader
         variant="inline"
         title={settings?.name || "Dean Hjerpyn"}
@@ -190,15 +196,67 @@ export default async function CVPage() {
         email={email}
       />
 
-      <main className="px-4 pb-28 pt-10 md:px-10 md:pb-36 md:pt-24">
-        <div className="grid w-full grid-cols-1 gap-y-16 lg:grid-cols-[340px_minmax(0,820px)] lg:gap-x-20 xl:grid-cols-[380px_minmax(0,900px)] xl:gap-x-28">
-          {/* Left column */}
-          <aside className="no-scrollbar w-full lg:sticky lg:top-8 lg:max-h-[calc(100svh-64px)] lg:self-start lg:overflow-y-auto">
+      {/* ------------------------------------------------------------------ */}
+      {/* Main CV layout                                                     */}
+      {/* ------------------------------------------------------------------ */}
+
+      <main className="px-4 pb-28 pt-12 md:px-10 md:pb-36 md:pt-16">
+        <div
+          className="
+            mx-auto
+            grid
+            w-full
+            max-w-[1800px]
+            grid-cols-1
+            gap-y-16
+            lg:grid-cols-[minmax(0,0.85fr)_minmax(0,2fr)]
+            lg:gap-x-20
+            xl:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]
+            xl:gap-x-32
+          "
+        >
+          {/* -------------------------------------------------------------- */}
+          {/* Left column: About Me                                          */}
+          {/* -------------------------------------------------------------- */}
+
+          <aside
+            className="
+              no-scrollbar
+              w-full
+              self-start
+              lg:sticky
+              lg:top-32
+              lg:max-h-[calc(100svh-9rem)]
+              lg:overflow-y-auto
+              lg:overscroll-contain
+              lg:pr-4
+            "
+          >
             {(settings?.aboutHeading || settings?.aboutBody) && (
               <section>
-                <div className="max-w-[360px] font-sabon text-[13px] font-normal leading-[1.45] tracking-[-0.01em] md:text-[14px]">
+                <div
+                  className="
+                    max-w-[380px]
+                    font-editorial
+                    text-[13px]
+                    font-normal
+                    leading-[1.45]
+                    tracking-[-0.01em]
+                    md:text-[14px]
+                  "
+                >
                   {settings?.aboutHeading && (
-                    <p className="mb-5 font-editorial text-[16px] font-normal leading-[1.25] tracking-[-0.025em] md:text-[17px]">
+                    <p
+                      className="
+                        mb-5
+                        font-editorial
+                        text-[16px]
+                        font-normal
+                        leading-[1.25]
+                        tracking-[-0.025em]
+                        md:text-[17px]
+                      "
+                    >
                       {settings.aboutHeading}
                     </p>
                   )}
@@ -211,16 +269,34 @@ export default async function CVPage() {
             )}
           </aside>
 
-          {/* Right column */}
-          <section className="w-full font-sabon text-[13px] font-normal leading-[1.38] tracking-[-0.012em] md:text-[14px] xl:text-[15px]">
-            {/* Education */}
+          {/* -------------------------------------------------------------- */}
+          {/* Right column: CV sections                                      */}
+          {/* -------------------------------------------------------------- */}
+
+          <section
+            className="
+              min-w-0
+              w-full
+              font-editorial
+              text-[13px]
+              font-normal
+              leading-[1.38]
+              tracking-[-0.012em]
+              md:text-[14px]
+              xl:text-[15px]
+            "
+          >
+            {/* ========================================================== */}
+            {/* Education                                                   */}
+            {/* ========================================================== */}
+
             {education.length > 0 && (
               <section className="mb-16 md:mb-20">
                 <SectionHeading>
                   {cv?.educationHeading || "Education"}
                 </SectionHeading>
 
-                <div className="space-y-8">
+                <div className="space-y-8 font-editorial">
                   {education.map((entry) => (
                     <article key={entry._key}>
                       {entry.institution && (
@@ -243,7 +319,10 @@ export default async function CVPage() {
               </section>
             )}
 
-            {/* Experience */}
+            {/* ========================================================== */}
+            {/* Experience                                                  */}
+            {/* ========================================================== */}
+
             {experience.length > 0 && (
               <section className="mb-16 md:mb-20">
                 <SectionHeading>
@@ -254,15 +333,21 @@ export default async function CVPage() {
                   {experience.map((entry) => (
                     <article
                       key={entry._key}
-                      className="grid grid-cols-1 gap-y-2 xl:grid-cols-[150px_minmax(0,1fr)] xl:gap-x-8"
+                      className="
+                        grid
+                        grid-cols-1
+                        gap-y-2
+                        xl:grid-cols-[150px_minmax(0,1fr)]
+                        xl:gap-x-8
+                      "
                     >
-                      <p className="font-editorial text-[13px] font-normal leading-[1.3]">
+                      <p className="text-[13px] font-normal leading-[1.3]">
                         {entry.dates}
                       </p>
 
                       <div>
                         {entry.position && (
-                          <p className="font-editorial text-[14px] font-normal leading-[1.3] md:text-[15px]">
+                          <p className="text-[14px] font-normal leading-[1.3] md:text-[15px]">
                             {entry.position}
                           </p>
                         )}
@@ -285,7 +370,10 @@ export default async function CVPage() {
               </section>
             )}
 
-            {/* Awards */}
+            {/* ========================================================== */}
+            {/* Awards                                                      */}
+            {/* ========================================================== */}
+
             {awards.length > 0 && (
               <section className="mb-16 md:mb-20">
                 <SectionHeading>{cv?.awardsHeading || "Awards"}</SectionHeading>
@@ -294,11 +382,13 @@ export default async function CVPage() {
                   {awards.map((award) => (
                     <article
                       key={award._key}
-                      className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-4"
+                      className="
+                        grid
+                        grid-cols-[72px_minmax(0,1fr)]
+                        gap-x-4
+                      "
                     >
-                      <span className="font-editorial">
-                        {award.year ? `${award.year} //` : "//"}
-                      </span>
+                      <span>{award.year ? `${award.year} //` : "//"}</span>
 
                       {award.title && <p>{award.title}</p>}
                     </article>
@@ -307,7 +397,10 @@ export default async function CVPage() {
               </section>
             )}
 
-            {/* Special skills */}
+            {/* ========================================================== */}
+            {/* Special Skills                                              */}
+            {/* ========================================================== */}
+
             {skills.length > 0 && (
               <section>
                 <SectionHeading>
