@@ -5,7 +5,6 @@ import type { PortableTextBlock } from "@portabletext/types";
 import { client } from "@/sanity/lib/client";
 import CoverImageSelection from "@/app/components/CoverImageSelection";
 import GalleryCarousel from "@/app/components/GalleryCarousel";
-import SiteHeader from "@/app/components/SiteHeader";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -74,6 +73,19 @@ type ProjectPageProps = {
     slug: string;
   }>;
 };
+
+/* -------------------------------------------------------------------------- */
+/* Header Styling                                                             */
+/* -------------------------------------------------------------------------- */
+
+// Independent project title typography.
+// Changes here will NOT affect SiteHeader or other pages.
+
+const PROJECT_TITLE_CLASSES =
+  "font-editorial text-[36px] font-thin leading-none tracking-[-0.07em] whitespace-nowrap sm:text-[48px] md:text-[58px] lg:text-[64px]";
+
+const LINK_CLASSES =
+  "transition-opacity duration-200 hover:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
 
 /* -------------------------------------------------------------------------- */
 /* Queries                                                                    */
@@ -169,6 +181,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const email = settings?.email || "hello@example.com";
 
+  /* ------------------------------------------------------------------------ */
+  /* Project Metadata                                                         */
+  /* ------------------------------------------------------------------------ */
+
   const projectDetails = [
     {
       label: "Location",
@@ -205,26 +221,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const galleryItems = (project.gallery || []).filter((item) => item.url);
 
-  const galleryCount = galleryItems.length;
-  const useLargeGallery = galleryCount <= 3;
+  const titleParts = project.title.trim().split(/\s+/);
 
-  const imageGalleryItems = galleryItems.filter(
-    (item): item is GalleryImage => item._type === "image"
-  );
-
-  const lightboxImages = imageGalleryItems.map((item, i) => ({
-    src: item.url,
-    alt: item.alt || `${project.title} project image ${i + 1}`,
-    width: item.width || 1800,
-    height: item.height || 1200,
-    lqip: item.lqip,
-  }));
+  /* ------------------------------------------------------------------------ */
+  /* Render                                                                   */
+  /* ------------------------------------------------------------------------ */
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-white text-black">
       {/* ------------------------------------------------------------------ */}
-      {/* Cover image with transparent header                                */}
+      {/* Cover Image                                                         */}
       {/* ------------------------------------------------------------------ */}
+
       <section className="relative w-full bg-white px-4 pt-4 pb-4 md:px-8 md:pt-5 md:pb-10">
         {project.coverImage?.url && (
           <CoverImageSelection
@@ -235,15 +243,74 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             height={project.coverImage.height}
           />
         )}
-
-        <SiteHeader title={project.title} href={"/work"} email={email} />
       </section>
+
       {/* ------------------------------------------------------------------ */}
-      {/* Description and project details                                    */}
+      {/* Independent Project Header                                         */}
       {/* ------------------------------------------------------------------ */}
+
+      {/* Fixed Project Title - Top Left */}
+
+      <div className="fixed left-4 top-4 z-[201] text-white mix-blend-difference md:left-10 md:top-8">
+        <Link
+          href="/"
+          aria-label={`${project.title} homepage`}
+          className={`block ${LINK_CLASSES}`}
+        >
+          <h1 className={PROJECT_TITLE_CLASSES}>
+            {titleParts.map((part, index) => (
+              <span key={`${part}-${index}`} className="block">
+                {part}
+              </span>
+            ))}
+          </h1>
+        </Link>
+      </div>
+
+      {/* Fixed Navigation - Top Right */}
+
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-[200] text-black">
+        <nav
+          aria-label="Primary navigation"
+          className="
+            pointer-events-auto
+            flex
+            items-center
+            justify-end
+            gap-x-9
+            px-4
+            pt-4
+            md:px-10
+            md:pt-8
+            font-sabon
+            italic
+            text-[11px]
+            font-normal
+            leading-none
+            tracking-[0.12em]
+          "
+        >
+          <Link href="/cv" className={LINK_CLASSES}>
+            cv
+          </Link>
+
+          <Link href="/digital-garden" className={LINK_CLASSES}>
+            digital garden
+          </Link>
+
+          <a href={`mailto:${email}`} className={LINK_CLASSES}>
+            contact
+          </a>
+        </nav>
+      </header>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* Description and Project Details                                    */}
+      {/* ------------------------------------------------------------------ */}
+
       <section className="px-5 py-20 md:px-8 md:py-28 lg:py-32">
         <div className="grid grid-cols-1 gap-14 md:grid-cols-12 md:gap-x-8">
-          {/* Project description */}
+          {/* Project Description */}
 
           <div className="md:col-span-6 md:col-start-2 lg:col-span-5 lg:col-start-3">
             {project.description && project.description.length > 0 ? (
@@ -304,7 +371,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             )}
           </div>
 
-          {/* Project metadata */}
+          {/* Project Metadata */}
 
           {projectDetails.length > 0 && (
             <aside className="md:col-span-3 md:col-start-9">
@@ -325,25 +392,28 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           )}
         </div>
       </section>
+
       {/* ------------------------------------------------------------------ */}
-      {/* Additional project gallery                                         */}
+      {/* Additional Project Gallery                                         */}
       {/* ------------------------------------------------------------------ */}
+
       {galleryItems.length > 0 && (
-        <section className="px-0 md:px-2 md:px-4 md:py-16">
+        <section className="px-0 md:px-4 md:py-16">
           <GalleryCarousel items={galleryItems} projectTitle={project.title} />
         </section>
       )}
 
       {/* ------------------------------------------------------------------ */}
-      {/* Bottom navigation                                                  */}
+      {/* Bottom Navigation                                                   */}
       {/* ------------------------------------------------------------------ */}
+
       <footer className="px-5 py-8 md:px-8 md:py-10">
         <div className="flex items-center justify-between border-t border-black pt-4 font-mabrypro text-[9px] font-normal uppercase tracking-[0.05em] md:text-[10px]">
           <Link
-            href="/work"
+            href="/"
             className="transition-opacity hover:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            ← All projects
+            ← Home
           </Link>
 
           <span>{project.year || "Dean Hjerpyn"}</span>
